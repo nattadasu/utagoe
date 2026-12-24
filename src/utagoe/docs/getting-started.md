@@ -14,16 +14,6 @@ for `utagoe util acoustid`, `fpcalc` (from `chromaprint`) is required on `PATH`:
 - **macOS (Homebrew)**: `brew install chromaprint`
 - **Windows**: `winget install --id AcoustID.Chromaprint --exact` (or `scoop install chromaprint` / `choco install fpcalc`)
 
-for `utagoe util acoustid`, `fpcalc` (from `chromaprint`) is required on `PATH`:
-
-- **Arch Linux**: `sudo pacman -S chromaprint`
-- **Debian / Ubuntu**: `sudo apt install libchromaprint-tools`
-- **Fedora**: `sudo dnf install chromaprint-tools`
-- **openSUSE**: `sudo zypper install chromaprint-fpcalc`
-- **Alpine Linux**: `apk add --no-cache chromaprint`
-- **macOS (Homebrew)**: `brew install chromaprint`
-- **Windows**: `winget install --id AcoustID.Chromaprint --exact` (or `scoop install chromaprint` / `choco install fpcalc`)
-
 ## install
 
 ```sh

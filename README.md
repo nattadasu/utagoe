@@ -68,36 +68,7 @@ It never asks questions (good for scripts) and never overwrites unless you pass
 | `utagoe lint` | proofread ASS files (`--fix` to auto-fix, `--list-codes` for rules) |
 | `utagoe manual` | read the docs offline |
 
-### `utagoe util acoustid [AUDIO]`: AcoustID fingerprint
-
-get an AcoustID fingerprint for an audio file:
-
-```sh
-utagoe util acoustid song.flac
-```
-
-utagoe requires `fpcalc` or `chromaprint` on `PATH` (for example, via your OS
-package manager: `chromaprint` on Arch/Fedora/Homebrew or `libchromaprint-tools`
-on Debian/Ubuntu).
-
-the fingerprint is printed to stdout and copied to your clipboard.
-
-to store it in an ASS file, pass `--ass`:
-
-```sh
-utagoe util acoustid song.flac --ass song.ass
-```
-
-this finds (or creates) the line in `song.ass` where `Comment == True`,
-`Effect == AccoustIDFingerprint`, and `Actor == UTAGOE:META`, and writes the
-fingerprint into its `Text` field.
-
-formats: `ass`, `ttml`, `lyricsfile`, `vtt`, `srt`, `kra`, `yrc`, `qrc`,
-`krc`, `elrc`, `lrc`, `plaintext`. Encrypted QRC/QRC and KRC files decrypt
-automatically (pure Python, nothing extra to install).
-
-use `-o, --output` to pick where to write, `--audio` to name the music file,
-`--dur` for song length in seconds, and `--lang` to override TTML's language.
+see [`src/utagoe/docs/cli.md`](src/utagoe/docs/cli.md) for full command and flag reference.
 
 ## when things go wrong
 

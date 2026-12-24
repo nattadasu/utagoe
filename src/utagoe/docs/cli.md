@@ -36,11 +36,10 @@ utagoe init song.flac [-o out.ass] [--no-lyrics] [--config utagoe.toml] [-f]
   same as shifting the file afterwards with `util keyframe-offset`,
   but in one step.
 
-`--keyframes` also detects the song start (first audible sound) and
-anchors the grid there, ignoring leading silence or encoder padding.
+`--keyframes` also anchors the grid at the detected song start
+(first audible sound, ignoring leading silence or encoder padding).
 the offset only positions the keyframes: lyric timestamps are never
-shifted, it is just reported (`Song starts at 0.18s`) so the grid
-matches the real downbeat.
+shifted.
 
 left to itself, `init` uses the first readable sidecar next to
 the music: `.ttml`/`.xml`, `.lyricsfile.yaml`, `.vtt`, `.srt`, `.kra`,
@@ -50,11 +49,10 @@ album, and the generator version gets stamped into the header.
 
 ## `utagoe convert INPUT --to FORMAT`
 
-turns lyrics from one format into another. that's ASS, TTML, Lyricsfile,
+turns lyrics from one format into another: ASS, TTML, Lyricsfile,
 WebVTT, SRT, KRA, YRC, QRC, KRC, ELRC, LRC, and plain text, any direction.
-`--to` is required (`ass`, `ttml`, `lyricsfile`, `vtt`, `srt`, `kra`,
-`yrc`, `qrc`, `krc`, `elrc`, `lrc`, `plaintext`). conversions that skip ASS
-still pass through it quietly inside, losing nothing extra.
+`--to` is required. conversions that skip ASS still pass through it quietly
+inside, losing nothing extra.
 
 ```sh
 utagoe convert song.ass --to ttml --dur 215.4
@@ -78,16 +76,6 @@ utagoe convert song.lrc --to ass
   carries `auto_break_gap` for break markers.
 - `-f, --force`: it's okay to overwrite.
 
-### song duration
-
-TTML and Lyricsfile want to know how long the song is. utagoe looks in
-this order: your `--dur` first, then `--audio` measured for its real
-length, then whatever the input file already says (ASS dummy length,
-TTML `dur`, Lyricsfile `duration_ms`). if all three come up empty and
-you're sitting at a terminal, it asks you for a music file to measure.
-leave it blank to skip. scripts and pipes never get asked, and neither
-do conversions that already know the length.
-
 ### fidelity warnings
 
 going between rich and simple formats can't keep everything, so utagoe
@@ -103,56 +91,104 @@ utagoe convert plain.txt --to ttml
 
 ## `utagoe util`
 
-little helpers for files that are already in their final format:
+little helpers for files that are already in their final format.
 
-- `lrc-compact INPUT`: scrubs enhanced word timing (`<mm:ss.xx>`) out for
-  players that only read plain LRC. `.elrc` becomes `.lrc`, `.lrc` becomes
-  `song.compact.lrc`. line stamps, headers, everything else stays
-  byte-identical.
-- `ass-minify INPUT.ass`: slims an ASS down for handing over. drops
-  `Comment` events that aren't metadata (`UTAGOE:META`) or inline config
-  (`UTAGOE:CONFIG`), strips `{...}` blocks with no karaoke timing in them
-  (`{\k}` stays), removes styles nobody uses, deletes Aegisub garbage,
-  embedded `[Fonts]`/`[Graphics]` sections, and stray `!` headers. timing,
-  text, and metadata are untouched. writes `song.min.ass`.
-- `keyframe-offset INPUT --by 120`: nudges every keyframe in a
-  keyframes file earlier or later. bare numbers read as milliseconds
-  (`--by -50` works too); append `s` for seconds (`--by 0.12s`).
-  `--fps` says which video rate the frames refer to (100 by default).
-  keyframes that fall below zero are dropped. writes
-  `song.keyframes.shifted.txt`. handy when the detected song start
-  isn't quite the downbeat: shift the file instead of regenerating
-  it.
-- `keyframe-snap INPUT.ass --keyframes song.keyframes.txt`: pulls
-  line boundaries onto the nearest keyframe, so hand-timed lines land
-  on beats. start and end snap independently, only within `--max-drift`
-  milliseconds (100 by default); farther lines stay put, and lines
-  never collapse. metadata and config comments (`UTAGOE:META`,
-  `UTAGOE:CONFIG`) are untouched. writes `song.snapped.ass`.
-  `--keyframes` can be omitted: snap looks up the `Keyframes File`
-  Aegisub garbage entry first (which `init --keyframes` writes for
-  you), then a `song.keyframes.txt` sidecar next to the ASS.
+### `utagoe util lrc-compact INPUT`
 
-both take `-o/--output` and `-f/--force`, and tell you what they took out.
-note: a minified ASS has lost its dummy length, so converting it to
-TTML/Lyricsfile later falls back to `--dur` or the music prompt.
+strips inline word timing (`<mm:ss.xx>`) for players that only read plain
+LRC. `.elrc` becomes `.lrc`, `.lrc` becomes `song.compact.lrc`. everything
+else stays byte-identical.
+
+- `INPUT` (required): `.lrc` or `.elrc` file to compact.
+- `-o, --output`: where to write. default: `song.compact.lrc` (`.lrc`) or
+  `song.lrc` (`.elrc`).
+- `-f, --force`: overwrite.
+
+example:
 
 ```sh
 utagoe util lrc-compact song.elrc
 # Created song.lrc
 # Removed 34 word timestamp(s).
+```
 
+### `utagoe util ass-minify INPUT.ass`
+
+slims an ASS for sharing: drops non-metadata `Comment` events, strips
+non-karaoke `{...}` blocks, removes unreferenced styles, deletes Aegisub
+garbage and `[Fonts]`/`[Graphics]` sections. timing, text, metadata untouched.
+
+- `INPUT.ass` (required): ASS file to minify.
+- `-o, --output`: where to write. default: `song.min.ass`.
+- `-f, --force`: overwrite.
+
+example:
+
+```sh
 utagoe util ass-minify song.ass
 # Created song.min.ass
 # Removed 12 override block(s), 9 style(s), 2 comment(s), junk data.
+```
 
+### `utagoe util keyframe-offset INPUT --by AMOUNT`
+
+shifts every keyframe earlier or later. bare numbers are milliseconds
+(`--by -50`), add `s` for seconds (`--by 0.12s`). drops frames below zero.
+
+- `INPUT` (required): keyframes file to shift.
+- `--by` (required): shift in ms (`120`, `-30ms`) or seconds (`0.12s`).
+- `--fps`: video frame rate (default: 100).
+- `-o, --output`: where to write. default: `song.keyframes.shifted.txt`.
+- `-f, --force`: overwrite.
+
+example:
+
+```sh
 utagoe util keyframe-offset song.keyframes.txt --by 120
 # Created song.keyframes.shifted.txt
 # Shifted 412 keyframe(s) by +0.120s (+12 frames at 100fps).
+```
 
+### `utagoe util keyframe-snap INPUT.ass --keyframes KEYFRAMES`
+
+pulls line boundaries onto the nearest keyframe within `--max-drift` ms
+(default: 100). farther lines stay put; lines never collapse. metadata and
+config comments untouched.
+
+- `INPUT.ass` (required): ASS file to snap.
+- `--keyframes`: beats file. autodiscovered from Aegisub garbage or a
+  `song.keyframes.txt` sidecar when omitted.
+- `--fps`: video frame rate (default: 100).
+- `--max-drift`: snap limit in ms (default: 100).
+- `-o, --output`: where to write. default: `song.snapped.ass`.
+- `-f, --force`: overwrite.
+
+example:
+
+```sh
 utagoe util keyframe-snap song.ass --keyframes song.keyframes.txt
 # Created song.snapped.ass
 # Snapped 10 start(s) and 11 end(s) across 12 line(s) (max drift 100ms).
+```
+
+### `utagoe util acoustid [AUDIO] [--ass PATH] [--check]`
+
+computes an AcoustID fingerprint (prints + copies to clipboard). requires
+`fpcalc` or `chromaprint` on `PATH`.
+
+- `AUDIO` (required): audio file to fingerprint.
+- `--ass PATH`: also writes the fingerprint into the ASS `Comment` line where
+  `Actor == UTAGOE:META` and `Effect == AccoustIDFingerprint`.
+- `--check`: warn if an embedded fingerprint tag differs from computed.
+
+example:
+
+```sh
+utagoe util acoustid song.flac
+# AQADtE4SZtSQeFmQRhLeozlf9MwbtJwVNM_x8MCJ...
+
+utagoe util acoustid song.flac --ass song.ass
+# Wrote fingerprint to song.ass (Comment Actor=UTAGOE:META, Effect=AccoustIDFingerprint).
 ```
 
 ## `utagoe lint [PATHS...]`

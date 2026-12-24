@@ -1,8 +1,8 @@
 # configuration
 
-`utagoe.toml` is optional. life goes on fine without it. when you do have
-one, utagoe finds it by walking up from wherever you run the command. or
-you can pass one directly with `--config`.
+`utagoe.toml` is optional. when you do have one, utagoe finds it by walking
+up from wherever you run the command. or you can pass one directly with
+`--config`.
 
 ```toml
 [general]
@@ -34,12 +34,10 @@ the command.
 the `[lint]` corner holds `disabled_rules` (canonical `UGL-XXX`, and the old
 `MX` nicknames still work), `allowed_uppers` (words in exactly that
 capitalization that `UGL-102` should leave alone), and `max_line_length`
-(80 unless you say otherwise. a per-file `UTAGOE:CONFIG` `MaxLineLength`
-inside the ASS itself wins over this). the whole rulebook is at
-[lint](lint.md).
+(80). a per-file `UTAGOE:CONFIG` `MaxLineLength` inside the ASS itself wins
+over this. the rulebook is at [lint](lint.md).
 
-back in `[general]`, `auto_break_gap` sets how much silence counts
-as a break when converting to LRC/ELRC, Lyricsfile, and TXT (`3s`
-unless you say otherwise. `3000`, `3000ms`, `300cs` all work, `off`
-turns automatic marks off while forced and trailing ones stay. a
-per-file `AutoBreakGap` in the ASS wins).
+`auto_break_gap` sets how much silence counts as a break when converting to
+LRC/ELRC, Lyricsfile, and TXT (`3s`). `3000`, `3000ms`, `300cs` all work,
+`off` turns automatic marks off while forced and trailing ones stay. a
+per-file `AutoBreakGap` in the ASS wins.
