@@ -1,0 +1,1 @@
+../src/utagoe/docs/lint.md

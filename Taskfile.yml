@@ -1,0 +1,56 @@
+version: "3"
+
+vars:
+  VENV_RUN: uv run
+
+tasks:
+  default:
+    desc: List available tasks
+    cmds:
+      - task --list
+
+  sync:
+    desc: Install dependencies (including dev group)
+    cmds:
+      - uv sync
+
+  test:
+    desc: Run the test suite
+    cmds:
+      - "{{.VENV_RUN}} pytest {{.CLI_ARGS}}"
+
+  test-cov:
+    desc: Run tests with a coverage report
+    cmds:
+      - "{{.VENV_RUN}} pytest --cov=utagoe --cov-report=term-missing {{.CLI_ARGS}}"
+
+  lint:
+    desc: Lint with ruff (incl. import sorting)
+    cmds:
+      - ruff check .
+      - ruff check --select I .
+
+  format:
+    desc: Format code with ruff
+    cmds:
+      - ruff format .
+
+  format-check:
+    desc: Check formatting without changing files
+    cmds:
+      - ruff format --check .
+
+  typecheck:
+    desc: Strict type-check with mypy
+    cmds:
+      - "{{.VENV_RUN}} mypy src"
+
+  qa:
+    desc: Run lint, typecheck, and tests
+    deps: [lint, typecheck, test]
+
+  clean:
+    desc: Remove caches and coverage artifacts
+    cmds:
+      - rm -rf .pytest_cache .mypy_cache .ruff_cache .coverage coverage.xml htmlcov
+      - find . -name "__pycache__" -type d -prune -exec rm -rf {} +

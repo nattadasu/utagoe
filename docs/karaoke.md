@@ -1,0 +1,1 @@
+../src/utagoe/docs/karaoke.md
